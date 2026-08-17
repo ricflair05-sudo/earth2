@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>지구시스템과학 | 지구의 탄생과 진화 6단계 타임라인 챌린지</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --accent-blue: #38bdf8;
+            --accent-orange: #f97316;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --slot-border: #334155;
+            --card-hover: #273549;
+            --card-selected: #0369a1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top center, #1e1b4b 0%, #0f172a 70%, #020617 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        h1 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        p.desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Top Controls */
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .stats span strong {
+            color: var(--accent-blue);
+            font-size: 1.1rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #f1f5f9;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Slots Section (Target Timeline) */
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background: var(--accent-blue);
+            border-radius: 2px;
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .slots-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .slot {
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px dashed var(--slot-border);
+            border-radius: 12px;
+            min-height: 110px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .slot.drag-over {
+            border-color: var(--accent-blue);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .slot.active-target {
+            border-color: var(--accent-orange);
+            background: rgba(249, 115, 22, 0.08);
+            cursor: pointer;
+        }
+
+        .slot-header {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .slot.correct {
+            border: 2px solid var(--accent-green) !important;
+            background: rgba(34, 197, 94, 0.08) !important;
+        }
+
+        .slot.wrong {
+            border: 2px solid var(--accent-red) !important;
+            background: rgba(239, 68, 68, 0.08) !important;
+        }
+
+        /* Cards Pool */
+        .cards-pool-container {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            min-height: 100px;
+        }
+
+        @media (max-width: 768px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Event Card Styling */
+        .event-card {
+            background: var(--card-bg);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 12px 14px;
+            cursor: grab;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            touch-action: none;
+        }
+
+        .event-card:hover {
+            border-color: #64748b;
+            background: var(--card-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.3);
+        }
+
+        .event-card.selected {
+            border-color: var(--accent-blue);
+            background: rgba(3, 105, 161, 0.3);
+            outline: 2px solid var(--accent-blue);
+        }
+
+        .event-card.dragging {
+            opacity: 0.4;
+            transform: scale(0.98);
+        }
+
+        .card-tag {
+            font-size: 0.72rem;
+            color: var(--accent-orange);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .card-desc {
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            line-height: 1.4;
+        }
+
+        /* Result & Feedback Modal / Banner */
+        .result-box {
+            display: none;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(12px);
+            margin-top: 10px;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .result-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .explanation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .explanation-item {
+            background: rgba(30, 41, 59, 0.8);
+            border-left: 4px solid var(--accent-blue);
+            padding: 10px 14px;
+            border-radius: 4px 8px 8px 4px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        .explanation-item strong {
+            color: var(--accent-blue);
+        }
+
+        .guide-text {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="badge">고등학교 지구시스템과학</div>
+        <h1>지구의 탄생과 진화 6단계 정렬 게임</h1>
+        <p class="desc">지구가 형성되어 원시 생명체가 탄생하기까지의 과정을 올바른 인과관계 순서대로 배치해보세요. (카드를 드래그하거나 클릭하여 슬롯에 넣을 수 있습니다)</p>
+    </header>
+
+    <main class="game-container">
+        <!-- Top status bar -->
+        <div class="controls-bar">
+            <div class="stats">
+                <span>배치 완료: <strong id="placedCount">0</strong> / 6</span>
+                <span>정답 수: <strong id="scoreCount">-</strong></span>
+            </div>
+            <div class="btn-group">
+                <button class="btn-secondary" id="resetBtn" onclick="resetGame()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"/></svg>
+                    다시 섞기
+                </button>
+                <button class="btn-primary" id="checkBtn" onclick="checkAnswers()">
+                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z"/></svg>
+                    정답 확인하기
+                </button>
+            </div>
+        </div>
+
+        <!-- Target Timeline Slots -->
+        <section>
+            <div class="section-title">시간 순서 타임라인 (1단계 ~ 6단계)</div>
+            <div class="slots-grid" id="slotsContainer">
+                <!-- 6 Slots dynamically rendered -->
+            </div>
+        </section>
+
+        <!-- Unplaced Cards Pool -->
+        <section class="cards-pool-container">
+            <div class="section-title">사건 카드 보관함 (클릭 또는 드래그)</div>
+            <div class="cards-grid" id="cardsPool">
+                <!-- Cards dynamically rendered -->
+            </div>
+            <p class="guide-text">💡 팁: 카드를 선택한 후 원하는 슬롯 번호를 클릭해도 배치할 수 있습니다.</p>
+        </section>
+
+        <!-- Result & Scientific Explanation Box -->
+        <section class="result-box" id="resultBox">
+            <div class="result-header">
+                <div class="result-title" id="resultTitle">결과 확인</div>
+                <button class="btn-secondary" onclick="document.getElementById('resultBox').classList.remove('show')">닫기</button>
+            </div>
+            <p id="resultSummary" style="margin-bottom: 12px; font-size: 0.95rem;"></p>
+            <div class="section-title" style="font-size: 0.95rem; margin-top: 16px;">📚 6단계 과학적 인과관계 총정리</div>
+            <div class="explanation-list" id="explanationList"></div>
+        </section>
+    </main>
+
+    <script>
+        // Game Data Definition (Strict 6 Stages)
+        const STAGES = [
+            {
+                id: 1,
+                title: "미행성체의 충돌",
+                tag: "1단계",
+                desc: "원시 태양계 성운에서 수많은 미행성체들이 연쇄 충돌·병합하며 크기와 질량이 점차 증가함",
+                explanation: "무수한 미행성체의 충돌로 질량과 중력이 커지며 막대한 충돌열이 발생했습니다."
+            },
+            {
+                id: 2,
+                title: "마그마의 바다 형성",
+                tag: "2단계",
+                desc: "충돌열, 방사성 동위원소 붕괴열, 온실효과로 인해 지표면 전체가 녹아 액체 상태가 됨",
+                explanation: "지속적인 충돌열과 대기 중 수증기의 온실효과로 지구 전체가 녹아 마그마 상태가 되었습니다."
+            },
+            {
+                id: 3,
+                title: "맨틀과 핵의 분리",
+                tag: "3단계",
+                desc: "밀도가 큰 철·니켈은 중심부로 침강(핵), 가벼운 규산염 물질은 위로 부유(맨틀)",
+                explanation: "액체 상태에서 밀도 차이에 의해 무거운 원소는 중심(핵), 가벼운 원소는 표층(맨틀)으로 층상 분리되었습니다."
+            },
+            {
+                id: 4,
+                title: "원시 지각의 형성",
+                tag: "4단계",
+                desc: "미행성 충돌 빈도가 줄어들며 지표가 점차 냉각되어 굳어 단단한 암석 지각 형성",
+                explanation: "미행성 충돌이 감소하며 지구가 식자 마그마 표면이 굳어져 얇은 원시 지각이 만들어졌습니다."
+            },
+            {
+                id: 5,
+                title: "원시 바다의 형성",
+                tag: "5단계",
+                desc: "지표면 냉각으로 대기 중 수증기가 응결되어 엄청난 양의 비가 내려 바다를 이룸",
+                explanation: "지표 온도가 내려가면서 대기 중 수증기가 응결해 폭우로 쏟아져 저지대에 원시 바다를 형성했습니다."
+            },
+            {
+                id: 6,
+                title: "최초의 생명체",
+                tag: "6단계",
+                desc: "원시 바다 속에서 유기물이 합성되고 자외선이 차단되는 환경에서 원시 생명체 출현",
+                explanation: "강한 자외선이 차단되는 바다 속에서 유기물 복합체가 진화하여 최초의 원시 생명체(단세포 원핵생물)가 탄생했습니다."
+            }
+        ];
+
+        let currentPlacements = {
+            1: null,
+            2: null,
+            3: null,
+            4: null,
+            5: null,
+            6: null
+        };
+
+        let selectedCardId = null;
+        let draggedCardId = null;
+
+        function initGame() {
+            renderSlots();
+            resetGame();
+        }
+
+        function renderSlots() {
+            const container = document.getElementById("slotsContainer");
+            container.innerHTML = "";
+            for (let i = 1; i <= 6; i++) {
+                const slot = document.createElement("div");
+                slot.className = "slot";
+                slot.id = `slot-${i}`;
+                slot.dataset.slotIndex = i;
+
+                slot.innerHTML = `
+                    <div class="slot-header">
+                        <span>STAGE ${i}</span>
+                        <span id="slot-status-${i}">비어있음</span>
+                    </div>
+                    <div class="slot-content" id="slot-content-${i}"></div>
+                `;
+
+                // Drag & Drop event listeners
+                slot.addEventListener("dragover", handleDragOver);
+                slot.addEventListener("dragleave", handleDragLeave);
+                slot.addEventListener("drop", handleDrop);
+
+                // Click to place
+                slot.addEventListener("click", () => handleSlotClick(i));
+
+                container.appendChild(slot);
+            }
+        }
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function resetGame() {
+            currentPlacements = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+            selectedCardId = null;
+            draggedCardId = null;
+            document.getElementById("scoreCount").innerText = "-";
+            document.getElementById("resultBox").classList.remove("show");
+
+            // Reset slot styles
+            for (let i = 1; i <= 6; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                slot.className = "slot";
+                document.getElementById(`slot-status-${i}`).innerText = "비어있음";
+                document.getElementById(`slot-content-${i}`).innerHTML = "";
+            }
+
+            // Shuffle and render cards pool
+            const shuffled = shuffle(STAGES);
+            const pool = document.getElementById("cardsPool");
+            pool.innerHTML = "";
+
+            shuffled.forEach(item => {
+                const card = createCardElement(item);
+                pool.appendChild(card);
+            });
+
+            updatePlacedCount();
+        }
+
+        function createCardElement(item) {
+            const card = document.createElement("div");
+            card.className = "event-card";
+            card.id = `card-${item.id}`;
+            card.dataset.id = item.id;
+            card.draggable = true;
+
+            card.innerHTML = `
+                <div class="card-tag">사건 #${item.id}</div>
+                <div class="card-title">${item.title}</div>
+                <div class="card-desc">${item.desc}</div>
+            `;
+
+            // Drag Events
+            card.addEventListener("dragstart", (e) => {
+                draggedCardId = item.id;
+                card.classList.add("dragging");
+                e.dataTransfer.setData("text/plain", item.id);
+            });
+
+            card.addEventListener("dragend", () => {
+                card.classList.remove("dragging");
+                document.querySelectorAll(".slot").forEach(s => s.classList.remove("drag-over"));
+            });
+
+            // Click / Tap Event
+            card.addEventListener("click", (e) => {
+                e.stopPropagation();
+                toggleSelectCard(item.id);
+            });
+
+            return card;
+        }
+
+        function toggleSelectCard(id) {
+            if (selectedCardId === id) {
+                selectedCardId = null;
+                clearSelectedStyles();
+            } else {
+                selectedCardId = id;
+                clearSelectedStyles();
+                const card = document.getElementById(`card-${id}`);
+                if (card) card.classList.add("selected");
+                highlightActiveSlots(true);
+            }
+        }
+
+        function clearSelectedStyles() {
+            document.querySelectorAll(".event-card").forEach(c => c.classList.remove("selected"));
+            highlightActiveSlots(false);
+        }
+
+        function highlightActiveSlots(active) {
+            document.querySelectorAll(".slot").forEach(slot => {
+                if (active) {
+                    slot.classList.add("active-target");
+                } else {
+                    slot.classList.remove("active-target");
+                }
+            });
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add("drag-over");
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove("drag-over");
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const slot = e.currentTarget;
+            slot.classList.remove("drag-over");
+            const slotIndex = parseInt(slot.dataset.slotIndex);
+            const cardId = parseInt(draggedCardId);
+
+            if (cardId) {
+                placeCardInSlot(cardId, slotIndex);
+            }
+        }
+
+        function handleSlotClick(slotIndex) {
+            if (selectedCardId) {
+                placeCardInSlot(selectedCardId, slotIndex);
+                selectedCardId = null;
+                clearSelectedStyles();
+            } else {
+                // If a card is already in this slot, return it to pool when clicked
+                if (currentPlacements[slotIndex]) {
+                    returnCardToPool(currentPlacements[slotIndex]);
+                }
+            }
+        }
+
+        function placeCardInSlot(cardId, targetSlot) {
+            // If card was already in another slot, clear old slot
+            for (let i = 1; i <= 6; i++) {
+                if (currentPlacements[i] === cardId) {
+                    currentPlacements[i] = null;
+                    document.getElementById(`slot-content-${i}`).innerHTML = "";
+                    document.getElementById(`slot-status-${i}`).innerText = "비어있음";
+                }
+            }
+
+            // If target slot already has a card, move existing card to pool
+            if (currentPlacements[targetSlot]) {
+                const existingId = currentPlacements[targetSlot];
+                returnCardToPool(existingId);
+            }
+
+            // Place card into slot
+            currentPlacements[targetSlot] = cardId;
+            const cardElement = document.getElementById(`card-${cardId}`);
+            const slotContent = document.getElementById(`slot-content-${targetSlot}`);
+            slotContent.appendChild(cardElement);
+
+            document.getElementById(`slot-status-${targetSlot}`).innerText = "배치됨";
+            updatePlacedCount();
+        }
+
+        function returnCardToPool(cardId) {
+            for (let i = 1; i <= 6; i++) {
+                if (currentPlacements[i] === cardId) {
+                    currentPlacements[i] = null;
+                    document.getElementById(`slot-content-${i}`).innerHTML = "";
+                    document.getElementById(`slot-status-${i}`).innerText = "비어있음";
+                }
+            }
+            const card = document.getElementById(`card-${cardId}`);
+            document.getElementById("cardsPool").appendChild(card);
+            updatePlacedCount();
+        }
+
+        function updatePlacedCount() {
+            let count = 0;
+            for (let i = 1; i <= 6; i++) {
+                if (currentPlacements[i] !== null) count++;
+            }
+            document.getElementById("placedCount").innerText = count;
+        }
+
+        function checkAnswers() {
+            let correctCount = 0;
+            const explanationList = document.getElementById("explanationList");
+            explanationList.innerHTML = "";
+
+            for (let i = 1; i <= 6; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                const placedId = currentPlacements[i];
+                slot.classList.remove("correct", "wrong");
+
+                if (placedId === i) {
+                    correctCount++;
+                    slot.classList.add("correct");
+                    document.getElementById(`slot-status-${i}`).innerText = "정답 ✓";
+                } else {
+                    slot.classList.add("wrong");
+                    document.getElementById(`slot-status-${i}`).innerText = "오답 ✗";
+                }
+
+                // Add to explanation view
+                const item = STAGES[i - 1];
+                const expItem = document.createElement("div");
+                expItem.className = "explanation-item";
+                expItem.innerHTML = `<strong>${i}단계: ${item.title}</strong> — ${item.explanation}`;
+                explanationList.appendChild(expItem);
+            }
+
+            document.getElementById("scoreCount").innerText = `${correctCount} / 6`;
+            
+            const resultBox = document.getElementById("resultBox");
+            const resultTitle = document.getElementById("resultTitle");
+            const resultSummary = document.getElementById("resultSummary");
+
+            if (correctCount === 6) {
+                resultTitle.innerText = "🎉 완벽합니다! 지구 탄생 연대기 마스터!";
+                resultTitle.style.color = "var(--accent-green)";
+                resultSummary.innerText = "6단계를 정확한 과학적 인과관계 순서대로 모두 맞혔습니다.";
+            } else {
+                resultTitle.innerText = `⚠️ ${correctCount}개 일치 (다시 도전해보세요!)`;
+                resultTitle.style.color = "var(--accent-orange)";
+                resultSummary.innerText = "틀린 단계를 확인하고 아래 인과관계 설명을 읽으며 순서를 다시 맞춰보세요.";
+            }
+
+            resultBox.classList.add("show");
+            resultBox.scrollIntoView({ behavior: "smooth" });
+        }
+
+        // Initialize on load
+        window.addEventListener("DOMContentLoaded", initGame);
+    </script>
+</body>
+</html>
